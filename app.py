@@ -1,5 +1,5 @@
 
-name: CodeQL Security Scan
+name: CodeQL Security Scans
 
 on:
   push:
