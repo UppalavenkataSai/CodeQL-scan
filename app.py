@@ -1,21 +1,38 @@
-from flask import Flask, request
-import sqlite3
 
-app = Flask(__name__)
+name: CodeQL Security Scan
 
-@app.route("/user")
-def get_user():
-    username = request.args.get("username")
-    conn = sqlite3.connect("users.db")
-    cursor = conn.cursor()
+on:
+  push:
+    branches:
+      - main
 
-    # VULNERABLE: user input directly pasted into the SQL query string
-    query = "SELECT * FROM users WHERE username = '" + username + "'"
-    cursor.execute(query)
+  workflow_dispatch:
 
-    result = cursor.fetchall()
-    conn.close()
-    return str(result)
+permissions:
+  contents: read
+  security-events: write
 
-if __name__ == "__main__":
-    app.run(debug=True)
+jobs:
+  codeql-analysis:
+    name: Analyze Python Application
+
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download repository source code
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      # Step 2: Initialize CodeQL
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          build-mode: none
+          queries: security-extended
+
+      # Step 3: Analyze source code and upload results
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:python"
